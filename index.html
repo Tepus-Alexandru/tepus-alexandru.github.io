@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basic Linux</title>
+<meta name="claude:search" content="Ghid de comenzi Linux de bază: fișiere, arhive, procese, rețea, dd, .bashrc, utilizatori, permisiuni și git. Are o secțiune cu exerciții rezolvate pas cu pas, cu verificare și greșeli frecvente, și o secțiune cu comenzi generale explicate bucată cu bucată. Arată ca un manual de terminal Ubuntu, cu căutare și butoane de copiere.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Ubuntu+Mono:wght@400;700&display=swap">
+<style>
+/* VOICE: calm, clar, ca un manual bun
+   IDEA: o pagină de manual (man page) dintr-un terminal Ubuntu
+   PICTURE: o fereastră de terminal cu o sesiune reală, sus
+   COLOUR and TYPE: aubergine Ubuntu + portocaliu, Ubuntu + Ubuntu Mono
+   LAYOUT: bandă aubergine, file (tab-uri), carduri într-o coloană lizibilă */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170812);--ink:light-dark(#1d0b18,#f2eaee);--mut:light-dark(#6b5563,#b9a6b2);--card:light-dark(#faf6f8,#22101c);--line:light-dark(#eadfe5,#3a2232);--aub:#2c001e;--or:#e95420;--or2:light-dark(#c4410f,#ff8a5c);--code:light-dark(#2c001e,#12050e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Ubuntu,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+code,pre,.mono{font-family:"Ubuntu Mono",ui-monospace,Menlo,monospace}
+code{overflow-wrap:anywhere;font-size:1.05em}pre{overflow-x:auto;margin:0}
+html{scroll-padding-top:120px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--aub);color:#f7eef3;padding:clamp(28px,5vw,56px) 0 clamp(24px,4vw,44px)}
+.hero h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:700}
+.hero p{margin:0 0 22px;max-width:62ch;color:#e3cfdb}
+.term{background:#1a0012;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden}
+.term .bar{display:flex;gap:8px;align-items:center;padding:10px 14px;background:#3d0a2c}
+.term .bar i{width:12px;height:12px;border-radius:50%;background:#7a3b66}.term .bar i:first-child{background:var(--or)}
+.term .bar span{margin-left:8px;font-size:13px;color:#d8bccd}
+.term pre{padding:16px 18px 18px;font-size:15.5px;line-height:1.55;color:#f3e6ee}
+.p{color:#8ae234}.d{color:#729fcf}.o{color:#d9c3d1}.k{color:#ffb38f}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <h1>Basic Linux</h1>
+  <p>Exercițiile rezolvate pas cu pas, cu verificare și greșelile de evitat, plus comenzile de bază din terminal, explicate bucată cu bucată.</p>
+  <div class="term" aria-label="Exemplu de sesiune în terminal">
+   <div class="bar"><i></i><i></i><i></i><span>student@linux: ~</span></div>
+<pre><span class="p">student@linux</span>:<span class="d">~</span>$ for i in $(seq 1 50); do echo "Linux &gt; Windows" &gt;&gt; linux.txt; done
+<span class="p">student@linux</span>:<span class="d">~</span>$ wc -l linux.txt          <span class="k"># verificarea</span>
+<span class="o">50 linux.txt</span>
+<span class="p">student@linux</span>:<span class="d">~</span>$ ps -e -o pid,user,comm --sort=-%mem | head -6
+<span class="o">    PID USER     COMMAND
+   2578 student  gnome-shell
+   ...</span></pre>
+  </div>
+ </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:12px;padding-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;color:var(--ink);text-decoration:none;font-weight:500;border:1px solid var(--line)}
+.tabs a[aria-current=page]{background:var(--or);border-color:var(--or);color:#fff}
+.tabs a:focus-visible,.copy:focus-visible,#q:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+#q{flex:1 1 220px;min-height:44px;font:inherit;font-size:16px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media(max-width:600px){.nav{position:static}}
+</style>
+<nav class="nav" aria-label="Secțiuni">
+ <div class="wrap">
+  <div class="tabs">
+   <a href="#exercitii" data-v="exercitii">You should know</a>
+   <a href="#comenzi" data-v="comenzi">Comenzi generale</a>
+   <a href="#capcane" data-v="capcane">Capcane</a>
+  </div>
+  <input id="q" type="search" placeholder="Caută: tar, kill, chmod, ping…" aria-label="Caută în secțiunea curentă">
+ </div>
+</nav>
+
+<style>
+main{padding:28px 0 60px}
+.intro{color:var(--mut);margin:0 0 20px;max-width:70ch}
+.grp{margin:34px 0 12px;font-size:24px;line-height:1.2}
+.jump{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
+.jump a{flex:none;font-size:14px;color:var(--or2);text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:12px 0}
+.card h3{margin:0 0 8px;font-size:18px;line-height:1.3}
+.card .q{margin:0 0 12px}
+.lbl{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:12px 0 6px}
+.cb{position:relative;background:var(--code);color:#f6e9f0;border-radius:8px}
+.cb pre{padding:12px 86px 12px 14px;font-size:15.5px;line-height:1.5;white-space:pre}
+.copy{position:absolute;top:6px;right:6px;min-height:36px;min-width:72px;border:0;border-radius:6px;background:#4a1a3c;color:#fbe9f2;font:500 13px Ubuntu,sans-serif;cursor:pointer}
+.copy.ok{background:var(--or)}
+.why{margin:10px 0 0}.why li{margin:4px 0}
+.trap{margin-top:12px;padding:10px 14px;border-radius:8px;background:light-dark(#fff1ea,#3a1a10);border-inline-start:4px solid var(--or)}
+.trap b{color:var(--or2)}
+.cmd{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 0;border-top:1px solid var(--line)}
+.cmd:first-of-type{border-top:0}
+.cmd p{margin:0}
+.parts{margin:6px 0 0;padding:0;list-style:none;font-size:15px}
+.parts li{margin:3px 0}.parts code{color:var(--or2);font-weight:700}
+.empty{color:var(--mut);padding:30px 0}
+.note{font-size:14px;color:var(--mut)}
+table.perm{border-collapse:collapse;margin:8px 0;font-size:15px}
+table.perm td,table.perm th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+</style>
+<main class="wrap">
+ <section id="v-exercitii" hidden>
+  <p class="intro">Exercițiile pe care trebuie să le știi, grupate pe teme. Fiecare are cerința, comanda completă, <b>verificarea</b>, de ce funcționează și greșeala de evitat. Numele de utilizator din căi sunt scrise generic: înlocuiește-le cu ale tale.</p>
+  <div class="jump" id="jx"></div>
+  <div id="ex"></div>
+ </section>
+ <section id="v-comenzi" hidden>
+  <p class="intro">Toate comenzile de bază de care ai nevoie, grupate pe teme. Fiecare e descompusă bucată cu bucată, ca să știi ce schimbi când cerința e puțin diferită.</p>
+  <div class="jump" id="jc"></div>
+  <div id="cm"></div>
+ </section>
+ <section id="v-capcane" hidden>
+  <p class="intro">Greșelile care costă cele mai multe puncte. Merită citite înainte de orice exercițiu.</p>
+  <div id="tr"></div>
+ </section>
+ <p class="empty" id="none" hidden>Nimic găsit pentru căutarea asta.</p>
+</main>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+
+/* ===== EXERCIȚIILE NOASTRE ===== */
+const EX=[
+{g:'Fișiere',id:'x-fisiere',items:[
+ {t:'Ierarhie de directoare',q:'Creați directorul `Pets` care conține directoarele `Cats` și `Dogs`.',c:'mkdir -p Pets/Cats Pets/Dogs',v:'tree Pets',w:['`-p` creează și directoarele-părinte care lipsesc, deci totul se face într-o singură comandă.','Poți da mai multe căi la același `mkdir`.'],x:'`touch` creează **fișiere**, nu directoare. Pentru directoare folosești mereu `mkdir`.'},
+ {t:'Fișier cu $ în nume',q:'Creați în `Pets/Cats` fișierul `Per$ian`.',c:"touch Pets/Cats/'Per$ian'",v:'ls Pets/Cats',w:['Între ghilimele simple `$` rămâne text obișnuit.'],x:'Între ghilimele duble, `"Per$ian"` devine `Per`, pentru că shell-ul înlocuiește `$ian` cu o variabilă goală.'},
+ {t:'Fișier ascuns cu apostrof',q:"Creați fișierul ascuns `.O'Connell`.",c:'touch ".O\'Connell"',v:'ls -a',w:['Numele conține `\'`, deci îl pui între ghilimele duble.','Punctul de la început îl face ascuns. `ls` simplu nu-l arată, `ls -a` și `tree -a` da.'],x:'Dacă apare `>` la începutul liniei, ai o ghilimea neînchisă. Ieși cu Ctrl+C și scrie din nou.'},
+ {t:'Ierarhie cu fișiere speciale (recapitulare)',q:"Creați `Muzica/Rock` și `Muzica/Jazz`. În `Rock` creați `AC$DC` și `.Guns'N'Roses`.",c:"mkdir -p Muzica/Rock Muzica/Jazz\ntouch Muzica/Rock/'AC$DC' Muzica/Rock/\".Guns'N'Roses\"",v:'tree -a Muzica',w:['Regula ghilimelelor: **afară alt tip decât înăuntru**.','Cu căi complete nu mai ai nevoie de `cd`, deci te încurci mai greu.'],x:'`tree` fără `-a` **ascunde** fișierul care începe cu punct.'},
+ {t:'Arhivă tar fără compresie',q:'Arhivați directorul `Cats` în `favorite-cats.tar` (fără compresie).',c:'tar cvf favorite-cats.tar Pets/Cats',v:'tar tf favorite-cats.tar',w:['`c` = create, `v` = verbose (arată ce pune), `f` = urmează numele fișierului.','`tar tf` listează conținutul arhivei: ăsta e pasul de verificare.'],x:'Nu pune `z` dacă cerința nu spune gzip.'},
+ {t:'Arhivă comprimată gzip',q:'Arhivați directorul `Muzica` în `muzica.tar.gz`.',c:'tar czvf muzica.tar.gz Muzica',v:'tar tf muzica.tar.gz',w:['`z` = comprimare gzip (`.tar.gz`). Pentru bzip2 folosești `j` (`.tar.bz2`).','Rulezi comanda din directorul **care conține** `Muzica`.'],x:'Dacă `tar` dă eroare, poate lăsa în urmă un fișier gol. Verifică cu `ls` și șterge-l înainte de următoarea încercare, altfel îl arhivezi din greșeală.'},
+ {t:'Link simbolic',q:'Creați în home un link simbolic `pisica` către fișierul `Per$ian`.',c:"ln -s ~/Pets/Cats/'Per$ian' ~/pisica",v:'ls -l ~/pisica',w:['`ln -s ȚINTĂ LINK`: întâi ce există, apoi numele nou.','Cu cale **absolută** (`~` = `/home/utilizator`), linkul merge de oriunde.'],x:'Cu țintă relativă, linkul se poate „rupe” (apare roșu în `ls`). Home-ul tău e `~`, nu `/home` (acolo primești Permission denied).'},
+ {t:'Căutare de fișiere',q:'Găsiți toate fișierele `.txt` din directorul curent și subdirectoare.',c:'find . -name "*.txt" -type f',v:'(comanda își afișează singură rezultatul)',w:['`.` = de unde caută, `-name` = după nume, `*` = orice, `-type f` = doar fișiere (`d` = directoare).'],x:'`-name "P"` caută **exact** `P`. Pentru „începe cu P” scrii `-name "P*"`.'},
+ {t:'Mutare și redenumire',q:'Redenumiți `firt3.tar.gz` în `first3.tar.gz`.',c:'mv ~/firt3.tar.gz ~/first3.tar.gz',v:'ls ~',w:['`mv` și mută, și redenumește: redenumirea e o mutare în același director.'],x:'Pune calea la **ambele** nume dacă nu ești în directorul respectiv.'}
+]},
+{g:'Procese',id:'x-procese',items:[
+ {t:'PID-ul shell-ului curent',q:'Afișați PID-ul terminalului curent.',c:'echo $$',v:'(se afișează singur)',w:['`$$` e o variabilă specială cu PID-ul shell-ului.']},
+ {t:'Procese sleep în background',q:'Porniți 3 procese `sleep` (200, 300, 400 de secunde) cu un singur `for`, apoi omorâți doar al doilea job cu SIGKILL.',c:'for i in 200 300 400; do sleep $i & done\njobs\nkill -KILL %2\njobs',v:'jobs   (jobul 2 apare Killed sau lipsește)',w:['`&` = rulează în background. **După `&` nu pui `;`.**','Pentru valori consecutive: `for i in $(seq 1 5)`. `$(` se scrie lipit.','`%2` = **jobul** 2. Fără `%`, `2` ar fi PID-ul 2.'],x:'`&i` în loc de `$i` lasă bucla neterminată (apare `>`). Ctrl+C și scrie din nou.'},
+ {t:'Omoară toate procesele sleep',q:'Omorâți toate procesele `sleep` cu SIGKILL.',c:'kill -KILL $(pidof sleep)',v:'pidof sleep   (nu afișează nimic)',w:['`pidof sleep` dă PID-urile tuturor proceselor `sleep`; `$( )` le pune în comandă.','Alternativă: `killall -KILL sleep`.']},
+ {t:'Top procese după memorie',q:'Afișați PID-ul, utilizatorul și comanda pentru primele 5 procese, sortate descrescător după memorie.',c:'ps -e -o pid,user,comm --sort=-%mem | head -6',v:'(se afișează singur; opțional adaugi coloana %mem ca să vezi că scade)',w:['`-e` = toate procesele, `-o` = coloanele alese.','`--sort=-%mem`: minusul înseamnă **descrescător**.','`head -6` = antetul + 5 procese.'],x:'`head -5` ar da doar 4 procese, pentru că prima linie e antetul. Pentru top N folosești mereu **N+1**.'},
+ {t:'Procese care încep cu b',q:'Afișați numele și PID-ul proceselor al căror nume începe cu litera b.',c:"ps -e -o comm,pid | grep '^b'",v:'(se afișează singur)',w:['`^b` = linia **începe** cu b.','Pune `comm` **prima** coloană, ca linia să înceapă cu numele.'],x:'Cu `-o pid,comm` linia începe cu PID-ul și `^b` nu găsește nimic.'},
+ {t:'Primul proces pornit care începe cu b',q:'Afișați cel mai vechi proces al cărui nume începe cu b.',c:"ps -e -o comm,pid --sort=start_time | grep '^b' | head -1",v:'(se afișează singur)',w:['`--sort=start_time` = cele mai vechi primele; `head -1` = primul rând.'],x:'Scrii `head -1`, nu `head = 1`.'},
+ {t:'Memorie swap liberă',q:'Afișați doar cantitatea de memorie swap liberă.',c:"free -h | grep Swap | awk '{print $4}'",v:'(se afișează singur)',w:['`free -h` = memoria în format ușor de citit; `grep Swap` = linia de swap; `awk` = coloana 4 (free).'],x:'`grep Swap` fără `|` înainte așteaptă text de la tastatură. Ieși cu Ctrl+C.'},
+ {t:'Instalare condiționată',q:'Instalați `cbonsai` doar dacă nu e deja instalat.',c:'which cbonsai || sudo apt install -y cbonsai',v:'which cbonsai   (afișează o cale, ex. /usr/games/cbonsai)',w:['`||` = rulează a doua comandă **doar dacă** prima eșuează.','`which` eșuează când programul nu există.','`-y` răspunde automat „da”.','Alt mod de verificare: `dpkg -l cbonsai` (linia începe cu `ii` = instalat).'],x:'Dacă `apt install` dă 404, rulează întâi `sudo apt update`.'}
+]},
+{g:'Rețea',id:'x-retea',items:[
+ {t:'Ping cu număr de pachete',q:'Trimiteți 5 pachete ping către google.com.',c:'ping -c 5 google.com',v:'(la final: 5 packets transmitted)',w:['`-c` = count, numărul de pachete. Fără el, `ping` rulează la nesfârșit (Ctrl+C).']},
+ {t:'Ping cu interval',q:'Trimiteți 3 pachete către 1.1.1.1, cu 2 secunde între ele.',c:'ping -c 3 -i 2 1.1.1.1',v:'(3 packets transmitted, time ≈ 4000ms)',w:['`-i` = interval în secunde. Alte opțiuni: `-s` = dimensiunea pachetului, `-w` = durata totală (deadline).']},
+ {t:'Ping pe durată',q:'Rulați ping către 8.8.8.8 timp de 3 secunde.',c:'ping -w 3 8.8.8.8',v:'(se oprește singur după 3 s)',w:['`-w` = deadline. L-am găsit cu `man ping`, apoi `/deadline`.']},
+ {t:'Doar adresa IP a unui site',q:'Afișați doar adresa IPv4 a site-ului wikipedia.org.',c:'host wikipedia.org | grep "has address" | awk \'{print $4}\'',v:'(se afișează doar IP-ul)',w:['`host` = întreabă DNS-ul.','`grep "has address"` = linia cu IPv4.','`awk` = cuvântul 4 (IP-ul).'],x:'Fără `grep`, `awk` scoate și cuvinte din liniile de mail („handled”). `head -1` merge uneori, dar nu la site-urile cu alias. **Filtrează întâi, taie coloana după.**'},
+ {t:'Gateway-ul (default)',q:'Afișați doar adresa gateway-ului implicit.',c:"ip route show | grep default | awk '{print $3}'",v:'(se afișează doar IP-ul)',w:['Gateway-ul e după `default via`, adică al 3-lea cuvânt din linie.']},
+ {t:'Descărcare cu nume ales',q:'Descărcați o pagină web și salvați-o ca `pagina.html`.',c:'wget -O pagina.html http://elf.cs.pub.ro/',v:'ls -l pagina.html',w:['`wget` = web get.','`-O` (O **mare**) = numele fișierului salvat; numele vine imediat după `-O`, apoi URL-ul.'],x:'`-0` (zero) nu există. La `-O`, ordinea e: nume, apoi URL.'}
+]},
+{g:'Fișiere speciale și text',id:'x-text',items:[
+ {t:'Fișier plin cu zerouri',q:'Creați fișierul `zeros.txt` de 1 MB, plin cu zerouri.',c:'dd if=/dev/zero of=zeros.txt bs=1M count=1',v:'ls -lh zeros.txt   (1.0M)',w:['`if` = de unde citește, `of` = unde scrie, `bs` = mărimea unui bloc, `count` = câte blocuri.','Mărimea totală = `bs × count`. Pentru 5 MB: `bs=1M count=5` sau `bs=5M count=1`.','Pentru date aleatoare: `if=/dev/urandom`.'],x:'**Fără `count`, `dd` scrie la nesfârșit și umple discul** (No space left on device). Atunci rulezi imediat `rm fișier`, apoi `df -h /`.'},
+ {t:'Text scris de N ori',q:'Scrieți `Linux is fun!` de 100 de ori în `fun.txt`.',c:'for i in $(seq 1 100); do echo "Linux is fun!" >> fun.txt; done',v:'wc -l fun.txt\nhead -3 fun.txt',w:['`>>` **adaugă** la final; `>` ar suprascrie, deci ar rămâne o singură linie.','`wc -l` numără liniile; `head -3` arată că textul e corect.'],x:'Copiază textul **exact** din enunț (copy-paste). „USO is fun !” sau 4 stele în loc de 5 înseamnă puncte pierdute.'},
+ {t:'Caractere speciale în text',q:'Scrieți `*****` de 1000 de ori în `stars.txt` și `Linux > Windows` de 50 de ori în `linux.txt`.',c:'for i in $(seq 1 1000); do echo "*****" >> stars.txt; done\nfor i in $(seq 1 50); do echo "Linux > Windows" >> linux.txt; done',v:'wc -l stars.txt linux.txt\nhead -3 linux.txt',w:['Între ghilimele, `*` și `>` sunt text. Fără ghilimele, `*` devine lista de fișiere, iar `>` o redirecționare.'],x:'Dacă greșești și rulezi din nou, întâi `rm fișier`, altfel `>>` adaugă peste ce era.'},
+ {t:'Conținutul unui fișier de N ori',q:'Scrieți conținutul lui `/etc/hostname` de 100 de ori în `hostname_5.txt`.',c:'for i in $(seq 1 100); do cat /etc/hostname >> hostname_5.txt; done',v:'wc -l hostname_5.txt\nhead -3 hostname_5.txt',w:['`cat` în loc de `echo`: scrie conținutul fișierului, nu un text.'],x:'`cp` nu merge: copiază o singură dată și suprascrie.'}
+]},
+{g:'Configurare (.bashrc)',id:'x-bashrc',items:[
+ {t:'Alias permanent',q:'Creați un alias permanent `moo` care afișează `milka`.',c:'echo "alias moo=\'echo milka\'" >> ~/.bashrc\nsource ~/.bashrc',v:'tail -1 ~/.bashrc\nmoo',w:['`~/.bashrc` rulează la **fiecare terminal nou**, deci aliasul devine permanent.','`source` îl reîncarcă în terminalul curent.','La `alias`, `=` stă lipit de ambele părți.'],x:'`alias moo=\'...\'` scris direct în terminal merge doar până îl închizi. Numele fișierului e `.bashrc` (cu punct), nu `bash.rc`.'},
+ {t:'Alias cu ! în text',q:'Creați un alias permanent `salut` care afișează `Buna, Alex!`.',c:'echo \'alias salut="echo Buna, Alex!"\' >> ~/.bashrc\nsource ~/.bashrc',v:'tail -1 ~/.bashrc\nsalut',w:['Afară ghilimele **simple**: între ghilimele duble, `!` poate fi interpretat de bash.']},
+ {t:'Mesaj la fiecare terminal nou',q:'Afișați `linux rulz!` la deschiderea fiecărui terminal.',c:'echo \'echo "linux rulz!"\' >> ~/.bashrc',v:'tail -1 ~/.bashrc\n(deschizi un terminal nou: apare mesajul)',w:['În fișier trebuie să ajungă **comanda** `echo "linux rulz!"`, nu doar textul.'],x:'`echo "linux rulz!" >> ~/.bashrc` pune în fișier doar textul; bash ar încerca să ruleze o comandă numită `uso`.'}
+]},
+{g:'/etc/passwd',id:'x-passwd',items:[
+ {t:'Numele tuturor utilizatorilor',q:'Afișați numele tuturor utilizatorilor din sistem.',c:"awk -F: '{print $1}' /etc/passwd",v:'(se afișează singur)',w:['Linia arată așa: `nume:x:UID:GID:info:home:shell`.','`-F:` = separatorul e `:`; `$1` = câmpul 1.','Echivalent: `cut -d: -f1 /etc/passwd`.'],x:'Fără `/etc/passwd` la final, `awk` așteaptă text de la tastatură (Ctrl+C).'},
+ {t:'Numărul de utilizatori',q:'Afișați câți utilizatori are sistemul.',c:'wc -l /etc/passwd',v:'(se afișează singur)',w:['Fiecare utilizator ocupă o linie.']},
+ {t:'Utilizatorii cu shell bash',q:'Afișați numele utilizatorilor care au shell-ul `/bin/bash`.',c:"grep /bin/bash /etc/passwd | awk -F: '{print $1}'",v:'(ex.: root și utilizatorul tău)',w:['**Filtrezi întâi** cu `grep`, apoi tai coloana cu `awk`. După `|` nu mai scrii fișierul.'],x:'Ordinea inversă (`awk ... | grep /bin/bash`) nu găsește nimic, pentru că ai tăiat deja coloana cu shell-ul.'},
+ {t:'Utilizatorii fără bash și câți sunt',q:'Afișați numele utilizatorilor care NU au shell `/bin/bash`, apoi câți sunt.',c:"grep -v /bin/bash /etc/passwd | awk -F: '{print $1}'\ngrep -v /bin/bash /etc/passwd | awk -F: '{print $1}' | wc -l",v:'(se afișează singur)',w:['`grep -v` = liniile care **nu** conțin textul (invert).','Alternativă pentru număr: `grep -vc /bin/bash /etc/passwd`.']}
+]},
+{g:'Git',id:'x-git',items:[
+ {t:'Configurare',q:'Configurați git cu numele și email-ul vostru.',c:'git config --global user.name "Nume Prenume"\ngit config --global user.email "email@exemplu.com"',v:'git config --list',w:['`--global` = pentru toate proiectele utilizatorului (se salvează în `~/.gitconfig`).','Fără nume și email, git refuză commit-ul.']},
+ {t:'Repository și primul commit',q:'Creați repository-ul `proiect` în home, fișierul `README.md` cu textul `Hello Linux` și un commit `Primul commit`.',c:'mkdir ~/proiect\ncd ~/proiect\ngit init\necho "Hello Linux" > README.md\ngit add README.md\ngit commit -m "Primul commit"',v:'git log\ncat README.md',w:['`git init` creează directorul ascuns `.git`, unde stă istoricul.','`add` = pregătește fișierul; `commit -m` = salvează „poza” cu un mesaj.','Din `git log` ieși cu `q`.']},
+ {t:'Al doilea commit și numărat',q:'Adăugați în `README.md` linia `A doua linie`, faceți commit-ul `Al doilea commit` și afișați numărul de commit-uri.',c:'echo "A doua linie" >> README.md\ngit add README.md\ngit commit -m "Al doilea commit"\ngit log --oneline | wc -l',v:'(ultima comandă afișează 2)',w:['`>>` ca să nu pierzi prima linie.','După fiecare modificare dai din nou `git add`.','`--oneline` = un commit pe linie; `wc -l` le numără.']},
+ {t:'Clonare',q:'Clonați repository-ul https://github.com/octocat/Hello-World în home.',c:'cd ~\ngit clone https://github.com/octocat/Hello-World',v:'ls ~   (apare Hello-World)',w:['`clone` = descarcă proiectul cu tot istoricul, într-un director cu același nume.','Numărul de commit-uri: `cd Hello-World` și `git log --oneline | wc -l`.'],x:'Un text lung de „ajutor” al lui git înseamnă că ai scris comanda greșit (ex. `git clone git clone ...`).'}
+]},
+{g:'Utilizatori și permisiuni',id:'x-user',items:[
+ {t:'Creare utilizator',q:'Creați utilizatorul `ana`.',c:'sudo adduser ana',v:'id ana',w:['Îți cere o parolă pentru utilizatorul nou (nu apare pe ecran cât scrii) și o confirmare.','La Full Name, Room Number etc. apeși Enter, iar la final Y.','„BAD PASSWORD” e doar un avertisment.']},
+ {t:'Adăugare în grupul sudo',q:'Adăugați-o pe `ana` în grupul `sudo`.',c:'sudo usermod -aG sudo ana',v:'groups ana   (apare sudo)',w:['`usermod` = modifică utilizatorul; `-a` = append (adaugă, nu înlocuiește); `-G` = grup.','Fără `-a`, utilizatorul și-ar pierde celelalte grupuri.'],x:'Linux face diferența între majuscule: `Groups` nu există, `groups` da. `usermode` nu există, `usermod` da.'},
+ {t:'Fișier privat',q:'Creați `secret.txt` pe care doar proprietarul îl poate citi și scrie.',c:'touch secret.txt\nchmod 600 secret.txt',v:'ls -l secret.txt   (-rw-------)',w:['6 = 4+2 = rw pentru proprietar; 0 pentru grup; 0 pentru ceilalți.'],x:'Verifică **doar fișierul cerut** (`ls -l secret.txt`), nu tot directorul.'},
+ {t:'Script rulabil de toți',q:'Creați `public.sh`, pe care toți îl pot citi și rula, dar doar voi îl puteți modifica.',c:'touch public.sh\nchmod 755 public.sh',v:'ls -l public.sh   (-rwxr-xr-x)',w:['7 = rwx pentru tine; 5 = 4+1 = r-x pentru grup și ceilalți.']},
+ {t:'Ștergere utilizator',q:'Ștergeți utilizatorul `ana` împreună cu directorul ei home.',c:'sudo userdel -r ana',v:'id ana   (no such user)',w:['`-r` șterge și `/home/ana`.','„mail spool not found” nu e o eroare.']}
+]}
+];
+
+/* ===== COMENZI GENERALE ===== */
+const CM=[{"g": "Navigare și fișiere", "id": "c-fisiere", "items": [["pwd", "Afișează directorul în care ești. Dacă enunțul nu spune unde, lucrezi în home.", []], ["cd ~   cd ..   cd -", "Mergi în home / un nivel mai sus / înapoi unde erai.", [["~", "home-ul tău (/home/student)"], ["..", "directorul părinte"]]], ["ls -la", "Listează tot, cu detalii și fișiere ascunse.", [["-l", "format lung: permisiuni, proprietar, mărime, dată"], ["-a", "include fișierele care încep cu ."], ["-h", "mărimi ușor de citit (ls -lh)"], ["-R", "recursiv, intră și în subdirectoare"]]], ["tree -a DIR", "Structura de directoare ca arbore: verificarea pentru ierarhii.", [["-a", "include fișierele ascunse"]]], ["mkdir -p \"Kaer Morhen\" friends a/b/c", "Creează directoare, inclusiv părinții care lipsesc.", [["-p", "creează tot drumul, fără erori dacă există"], ["\"...\"", "numele cu spații merg între ghilimele"]]], ["touch f1 \"week 1.txt\" file{1..5}.txt", "Creează fișiere goale. {1..5} generează file1.txt … file5.txt dintr-o dată.", [["{1..5}", "brace expansion: numere de la 1 la 5"]]], ["for i in $(seq 1 100); do touch file_Alex_$i.txt; done", "Generează 100 de fișiere numerotate.", [["$i", "numărul curent din buclă, pus în nume"]]], ["for i in $(seq 1 10); do touch Neo/.prophecy_$i; done", "Generează 10 fișiere ascunse numerotate (punctul le face ascunse).", []], ["cp SURSĂ DEST   cp -r DIR DEST", "Copiază un fișier / un director întreg.", [["-r", "recursiv, obligatoriu pentru directoare"]]], ["mv Uma \"Avallac'h\"   mv Zion agents 'Matrix$Code'/", "Redenumește / mută mai multe lucruri într-un director.", [["ultimul argument", "destinația"], ["mv DIR/* DEST/", "mută doar conținutul unui director"]]], ["rm f   rm -r DIR   rm -rf DIR", "Șterge un fișier / un director întreg (o singură comandă).", [["-r", "recursiv"], ["-f", "forțat, fără confirmare"]]], ["ln -s /cale/absoluta/tinta numelink", "Link simbolic (scurtătură). Cu cale absolută merge și după mutare.", [["-s", "simbolic"], ["ordinea", "întâi ținta, apoi numele linkului"], ["ls -l link", "verificare: link -> țintă"]]], ["ln fisier.c ~/Documents/fisier.c", "Hard link: un al doilea nume pentru același fișier (fără -s).", [["ls -li", "verificare: același număr inode la ambele"]]], ["find . -name \"*.txt\" -type f", "Caută fișiere după nume.", [[".", "de unde caută"], ["-name", "tiparul numelui; * = orice"], ["-type f / d / l", "fișiere / directoare / linkuri"], ["-maxdepth 2", "caută maxim 2 niveluri în jos"]]], ["find Recipes -name \"*.txt\" -type f | wc -l", "Câte fișiere .txt sunt (doar numărul).", []], ["find /etc -name \"*.conf\" -size +10k 2>/dev/null", "Fișiere după mărime.", [["-size +10k", "mai mari de 10 KiB"], ["-size -100c", "mai mici de 100 bytes (c = bytes)"], ["2>/dev/null", "ascunde erorile Permission denied"]]], ["find /usr/bin -type l | wc -l", "Câte linkuri simbolice sunt într-un director.", []], ["cat f   head -N f   tail -N f", "Tot fișierul / primele N linii / ultimele N linii.", []], ["file f", "Ce tip de fișier e (text, gzip, bzip2, zip…).", []], ["stat -c '%n %y' DIR/*", "Numele și data ultimei modificări pentru fiecare fișier.", [["ls -l", "arată și el data modificării"]]], ["ls -l f | cut -c2-4", "Doar permisiunile proprietarului (owner) pentru un fișier.", [["cut -c2-4", "caracterele 2–4: rwx-ul owner-ului"]]]]}, {"g": "Ghilimele și nume speciale", "id": "c-ghilimele", "items": [["echo '$HOME'", "Ghilimele simple: totul rămâne text, $ și ! nu sunt interpretate.", [["'...'", "când textul conține $ sau !"]]], ["echo \"$HOME\"", "Ghilimele duble: $VARIABILA se înlocuiește cu valoarea ei.", [["\"...\"", "când textul conține '"]]], ["touch 'AC$DC' \".O'Connell\" \"Billie & FINNEAS.ogg\" 'apple-pie (2023).txt'", "Regula: ghilimelele de afară sunt de alt tip decât ce e înăuntru. Spațiile, &, ( ), :, @ sunt în siguranță între ghilimele.", [["\\$", "alternativă: backslash-ul face din $ un caracter normal"]]], ["> apare la începutul liniei", "Ai o ghilimea sau o buclă neînchisă. Ctrl+C și scrii din nou.", []]]}, {"g": "Arhive", "id": "c-arhive", "items": [["tar cvf a.tar DIR", "Arhivă fără compresie.", [["c", "create"], ["v", "verbose: afișează fișierele"], ["f", "urmează numele arhivei"]]], ["tar czvf a.tar.gz DIR", "Arhivă comprimată gzip.", [["z", "gzip (.tar.gz)"]]], ["tar cjvf a.tar.bz2 DIR", "Arhivă comprimată bzip2.", [["j", "bzip2 (.tar.bz2)"]]], ["tar czvf first3.tar.gz \"Sectorul 1\" \"Sectorul 2\" \"Sectorul 3\"", "Arhivă doar cu anumite fișiere: le enumeri.", []], ["tar tf a.tar.gz", "Listează conținutul: verificarea pentru orice arhivă tar.", [["t", "list"]]], ["tar rvf a.tar fisier", "Adaugă un fișier într-o arhivă .tar existentă (doar necomprimată).", [["r", "append"]]], ["tar xvf a.tar   tar xzvf a.tar.gz -C DIR", "Dezarhivează (în directorul DIR).", [["x", "extract"], ["-C", "directorul destinație"]]], ["zip -r a.zip DIR   unzip -l a.zip", "Arhivă zip / listare conținut (verificare).", [["-r", "recursiv"], ["unzip a.zip", "dezarhivează"]]], ["ls -lh a.tar b.tar.gz | awk '{print $5}'", "Doar dimensiunile arhivelor.", [["du -h f", "alternativă pentru mărime"]]]]}, {"g": "Text, pipe și redirecționări", "id": "c-text", "items": [["cmd1 | cmd2", "Pipe: ieșirea primei comenzi devine intrarea celei de-a doua.", [["regula", "după | nu mai scrii fișierul"]]], ["cmd > f   cmd >> f", "Scrie ieșirea în fișier: > suprascrie, >> adaugă la final.", []], ["cmd 2> erori.txt   cmd > bune.txt 2> erori.txt", "Erorile merg separat (2 = canalul de erori).", [["2>>", "adaugă erorile, de ex. într-o buclă"], ["2>/dev/null", "aruncă erorile"]]], ["grep \"text\" f", "Liniile care conțin textul.", [["-v", "liniile care NU conțin"], ["-c", "doar numărul de linii"], ["-i", "fără diferență mari/mici"], ["-n", "cu numărul liniei"], ["-r", "caută în toate fișierele dintr-un director"], ["'^b'", "linia începe cu b"], ["'^[MSAI]'", "începe cu una din literele M, S, A, I"]]], ["grep -r \"#include\" /usr/include/linux | wc -l", "Câte linii conțin un text în toate fișierele unui director.", []], ["wc -l f   wc -c f", "Numără liniile / caracterele.", [["-w", "cuvinte"]]], ["awk '{print $4}'", "Al 4-lea cuvânt din fiecare linie (separat de spații).", [["-F:", "alt separator, aici :"], ["$NF", "ultima coloană"], ["NR", "numărul liniei"]]], ["awk '{print \"Linia \" NR \": \" $0}' users.txt", "Numerotează liniile în formatul Linia X: text.", [["$0", "toată linia"], ["nl f / cat -n f", "numerotare simplă"]]], ["awk 'NR%2==1' f", "Doar liniile impare (NR%2==0 = pare).", []], ["cut -d: -f1 f", "Taie câmpul 1, cu separatorul :.", [["-d", "delimiter"], ["-f", "field"], ["-f1,3", "câmpurile 1 și 3"]]], ["sed 's/vechi/nou/g' f   sed -i 's/vechi/nou/g' f", "Înlocuiește text: afișează rezultatul / modifică direct fișierul.", [["g", "toate aparițiile de pe linie"], ["-i", "in-place, schimbă fișierul"], ["\\bac\\b", "doar cuvântul întreg ac"]]], ["tr ':' '\\n'   tr -d ','   tr -cd '0-9'", "Înlocuiește / șterge caractere / păstrează doar cifrele.", [["echo $PATH | tr ':' '\\n'", "PATH-ul cu câte un director pe linie"]]], ["tr -cd '0-9' < /dev/urandom | head -c 1000 > numbers.txt", "Fișier cu exact 1000 de cifre aleatoare.", [["wc -c numbers.txt", "verificare: 1000"]]], ["tr -cd '0-9' < random.txt | wc -c", "Câte cifre sunt într-un fișier.", []], ["sort f   sort -n f   sort -r f", "Sortează alfabetic / numeric / invers.", [["sort -u", "și elimină duplicatele"]]], ["for i in $(seq 1 N); do CMD; done", "Repetă comanda de N ori ($i ia valorile 1…N).", [["seq A B", "numerele de la A la B"], ["for i in 2 5 9", "listă explicită de valori"]]], ["for i in $(seq 1 100); do echo \"text\" >> f.txt; done", "Scrie un text de 100 de ori (verifici cu wc -l).", [["cat FIȘIER", "în loc de echo, ca să copiezi conținutul unui fișier"]]], ["cmd1 || cmd2   cmd1 && cmd2   cmd1; cmd2", "|| = a doua doar dacă prima eșuează; && = doar dacă reușește; ; = oricum.", [["sleep 2; echo \"Ana are mere\"", "afișează textul după 2 secunde"]]], ["echo $?", "Codul de ieșire al ultimei comenzi (0 = succes).", []]]}, {"g": "Procese", "id": "c-procese", "items": [["ps -e -o pid,%mem,cmd --sort=-%mem | head -11", "Top 10 procese după memorie.", [["-e", "toate procesele"], ["-o", "coloanele alese"], ["--sort=-col", "descrescător (fără - = crescător)"], ["head -N+1", "antetul + N procese"]]], ["ps -e -o pid,comm,%cpu --sort=-%cpu | head -6", "Top 5 procese după CPU.", []], ["Coloane pentru -o", "pid, ppid (părinte), user, comm (nume scurt), cmd (comanda de pornire), %cpu, %mem, rss (memorie în KB), start_time.", [["man ps", "apoi /STANDARD FORMAT ca să le vezi pe toate"]]], ["ps -e -o user,pid,comm --sort=-user", "Sortare după o coloană text (invers alfabetic).", []], ["ps -e -o %mem --sort=-%cpu | head -2 | tail -1", "Doar memoria celui mai mare consumator de CPU.", []], ["ps -e -o comm,pid | grep '^b'", "Procesele al căror nume începe cu b (comm pus primul).", [["--sort=start_time | grep '^b' | head -1", "cel mai vechi dintre ele"]]], ["ps -u student -o pid,comm", "Procesele unui utilizator.", []], ["ps --ppid 1   ps --ppid 1 --no-headers | wc -l", "Copiii procesului init (PID 1) / câți sunt.", []], ["ps -e --forest   pstree", "Procesele sub formă de arbore.", []], ["ps -o %mem -p $$", "Memoria terminalului curent ($$ = PID-ul shell-ului).", [["echo $$", "doar PID-ul shell-ului"]]], ["sleep 100 &", "Pornește o comandă în background.", [["&", "background; după & nu pui ;"], ["$!", "PID-ul ultimului proces pornit în background"]]], ["for i in $(seq 1000 1004); do sleep $i & done", "Mai multe procese în background dintr-o buclă.", [["for i in $(seq 1 10); do sleep 100 & done", "10 procese sleep simultan"]]], ["jobs   fg %1   bg %1   Ctrl+Z", "Listează joburile / adu-l în față / continuă-l în fundal / suspendă procesul din față.", [["sleep 300, apoi Ctrl+Z, apoi bg", "pornit în față, trimis în background"]]], ["disown %1", "Scoate jobul din lista jobs fără să-l omoare (verifici cu ps -e | grep).", []], ["kill -KILL %2   kill -KILL PID", "Omoară jobul 2 / procesul cu un anumit PID.", [["-KILL (9)", "oprire forțată"], ["-TERM (15)", "oprire politicoasă, implicită"], ["-STOP / -CONT", "pauză / continuare"]]], ["pidof sleep   kill -KILL $(pidof sleep)   killall sleep", "PID-urile după nume / omoară toate procesele cu acel nume.", [["pidof sleep", "verificare: nu mai afișează nimic"]]], ["readlink /proc/$!/cwd", "Directorul curent al unui proces (aici ultimul pornit cu &).", [["/proc/PID/", "informații despre fiecare proces"]]], ["free -h | grep Mem | awk '{print $4}'", "Memoria RAM liberă (human readable).", [["$3", "memoria folosită"], ["grep Swap", "pentru swap în loc de RAM"]]], ["uptime | awk '{print $NF}'", "Load average pe ultimele 15 minute (ultima coloană).", []], ["top   htop", "Monitorizare live (ieși cu q).", []]]}, {"g": "Pachete și programe", "id": "c-pachete", "items": [["sudo apt update", "Actualizează lista de pachete. Rulează-l când install dă 404.", []], ["which X || sudo apt install -y X", "Instalează doar dacă lipsește, fără confirmare.", [["-y", "răspunde automat da"]]], ["which X   dpkg -l X", "Verifică instalarea fără să instalezi: calea / linie care începe cu ii.", [["which grep", "calea absolută a unui utilitar"]]], ["apt search zsh", "Caută un pachet după nume.", []], ["dpkg -l | awk '{print $2}' | grep lib | wc -l", "Câte pachete instalate au „lib” în nume.", []], ["sudo apt remove X", "Dezinstalează.", []]]}, {"g": "Rețea", "id": "c-retea", "items": [["ping -c 5 -i 0.5 -s 1000 HOST", "Testează conexiunea.", [["-c", "număr de pachete"], ["-i", "interval în secunde (poate fi 0.5)"], ["-s", "mărimea pachetului în bytes"], ["-w 3", "durata totală: maxim 3 secunde"]]], ["host SITE | grep \"has address\" | awk '{print $4}'", "Doar adresa IPv4 a unui site.", [["grep \"IPv6\" | awk '{print $NF}'", "doar adresa IPv6"]]], ["ip a   ip -4 a | grep inet | awk '{print $2}'", "Interfețele de rețea / doar adresele IPv4 de pe toate interfețele.", [["lo", "interfața locală (127.0.0.1)"]]], ["ip link | grep \"state UP\" | wc -l", "Câte interfețe sunt în starea UP.", []], ["ip route show | grep default | awk '{print $3}'", "Doar gateway-ul implicit.", []], ["ip neigh", "Vecinii din rețea: adresa MAC a gateway-ului e după lladdr.", []], ["cat /etc/resolv.conf | grep nameserver", "Serverul DNS folosit implicit (sau resolvectl status).", []], ["ss -tln | tail -n +2 | wc -l", "Numărul de porturi TCP deschise (care ascultă).", [["-t", "TCP (-u = UDP)"], ["-l", "listening"], ["-n", "numere, nu nume"], ["-p", "și procesul (cu sudo)"], ["tail -n +2", "sare peste antet"]]], ["ss -t state established", "Conexiunile TCP active (ESTABLISHED).", []], ["wget URL   wget -O nume URL", "Descarcă un fișier / cu numele ales.", [["-O", "O mare; numele vine imediat după"]]], ["curl -s URL", "Afișează răspunsul unei adrese web în terminal (îl poți filtra cu grep).", [["-s", "silent, fără bara de progres"]]]]}, {"g": "SSH (conectare la distanță)", "id": "c-ssh", "items": [["ssh-keygen -t ed25519", "Generează o pereche de chei (Enter la toate întrebările).", [["-t rsa -b 4096", "cheie RSA de 4096 de biți"], ["-f ~/.ssh/uso_rulz", "cu nume ales"]]], ["ssh-copy-id root@172.17.0.2", "Copiază cheia pe stație: după asta te conectezi fără parolă (o ceri o singură dată).", [["ssh root@172.17.0.2", "verificare: intri fără parolă"]]], ["ssh root@172.17.0.2 'echo $HOSTNAME'", "Rulează o comandă pe stație fără să intri interactiv.", [["'...'", "ghilimele simple: $ se evaluează pe stație"]]], ["ssh root@172.17.0.2 'ip route' | grep default | awk '{print $3}'", "Gateway-ul stației: comanda rulează acolo, filtrarea aici.", []], ["scp f root@172.17.0.2:~   scp root@172.17.0.2:/etc/resolv.conf ~", "Copiază un fișier pe stație / de pe stație la tine.", [["-r", "pentru directoare"]]], ["printf 'Host uso\\n  HostName 172.17.0.2\\n  User root\\n' >> ~/.ssh/config", "După asta, ssh uso te conectează direct.", []], ["ssh dorel@localhost", "Conectare la stația curentă cu alt utilizator.", []]]}, {"g": "dd și spațiu pe disc", "id": "c-dd", "items": [["dd if=/dev/zero of=f bs=1M count=5", "Fișier de 5 MB plin cu zerouri.", [["if / of", "input / output file"], ["bs × count", "mărimea totală"], ["/dev/urandom", "date aleatoare în loc de zerouri"], ["count", "OBLIGATORIU, altfel umple discul"], ["bs=128 count=1", "exact 128 de octeți"]]], ["ls -lh f", "Mărimea unui fișier în format human readable.", []], ["df -h /   df -h / | tail -1 | awk '{print $5}'", "Spațiul pe partiția root / doar procentul ocupat.", [["$4", "spațiul liber"]]]]}, {"g": ".bashrc, alias și PATH", "id": "c-bashrc", "items": [["alias   alias nume='comanda'", "Arată toate aliasurile / creează unul temporar (doar terminalul curent).", []], ["echo \"alias moo='echo milka'\" >> ~/.bashrc", "Alias permanent: îl adaugi în ~/.bashrc.", [[">>", "NICIODATĂ > aici, ai șterge tot fișierul"]]], ["echo 'echo \"Current date: $(date \"+%d.%m.%Y, %H:%M\")\"' >> ~/.bashrc", "Mesaj cu data curentă la fiecare terminal nou.", [["date '+%d.%m.%Y, %H:%M'", "data în formatul 23.11.2024, 10:30"]]], ["nano ~/.bashrc", "Pentru linii cu multe ghilimele e mai sigur să le scrii direct în fișier. Salvezi cu Ctrl+O, Enter, ieși cu Ctrl+X.", [["alias knock=\"echo \\\"who's there\\\"\"", "exemplu de linie scrisă direct în fișier"]]], ["echo 'export PATH=\"$PATH:$HOME/binaries\"' >> ~/.bashrc", "Programele din ~/binaries pot fi rulate de oriunde.", [["echo $PATH", "verificare după source"]]], ["echo 'echo \"uso rulz!\"' >> ~/.profile", "Mesaj la autentificare (login), nu la fiecare terminal.", []], ["source ~/.bashrc   tail -2 ~/.bashrc", "Reîncarcă fișierul / verifici ce linii ai adăugat.", []]]}, {"g": "Utilizatori și permisiuni", "id": "c-user", "items": [["sudo adduser nume", "Creează un utilizator, cu întrebări (parolă, nume…).", []], ["sudo useradd -m -d /home/macara -s /bin/bash dorel", "Creează un utilizator, totul din opțiuni.", [["-m", "creează home-ul"], ["-d", "calea home-ului"], ["-s", "shell-ul (/usr/sbin/nologin = fără acces la terminal)"]]], ["echo 'dorel:sapogroapa' | sudo chpasswd   sudo passwd dorel", "Setează parola: într-o comandă / interactiv.", []], ["sudo usermod -s /bin/bash alex", "Schimbă shell-ul unui utilizator.", []], ["sudo groupadd developers   sudo usermod -aG developers alice", "Creează un grup / adaugă un utilizator în el.", [["-aG", "append + Group (fără -a pierde celelalte grupuri)"]]], ["sudo userdel -r nume", "Șterge utilizatorul împreună cu home-ul lui.", [["-r", "șterge și directorul home"]]], ["id nume   groups nume   whoami", "Verificări: UID și grupuri / doar grupurile / cine ești tu.", []], ["grep nologin /etc/passwd | cut -d: -f1,3", "Utilizatorii fără acces la terminal: numele și UID-ul.", [["… | cut -d: -f1 | sort", "doar numele, sortate"]]], ["chmod 640 f", "Permisiuni în cifre: r=4, w=2, x=1, pentru owner, grup, ceilalți.", [["600", "rw------- doar owner-ul"], ["640", "rw-r----- grupul doar citește"], ["644", "rw-r--r-- toți citesc"], ["755", "rwxr-xr-x toți rulează"]]], ["chmod u+x f   chmod o+rx /home/student", "Permisiuni simbolice: u=user, g=group, o=others, a=all; + adaugă, - scoate.", []], ["sudo chown user:grup f", "Schimbă proprietarul și grupul.", []]]}, {"g": "Git", "id": "c-git", "items": [["git config --global user.name \"Nume\"   git config --global user.email \"mail\"", "Setează numele și email-ul. Verifici cu git config --list.", []], ["git init   git clone URL", "Repository nou / copie a unuia existent (cd în el după clone).", []], ["git status", "Ce fișiere sunt modificate sau neurmărite.", []], ["git add f   git commit -m \"mesaj\"", "Pregătește fișierul (staging) / salvează commit-ul.", [["git commit --allow-empty -m \"gol\"", "commit fără modificări"]]], ["echo \"uso rulz!\" >> README.md && git add README.md && git commit -m \"update readme\"", "Modifici, adaugi și faci commit într-un singur rând.", []], ["git log   git log --oneline | wc -l", "Istoricul / numărul de commit-uri (q iese din log).", []], ["git log --oneline --since=2021-01-01 --until=2021-12-31 | wc -l", "Commit-urile dintr-un an.", []], ["git log --oneline --grep=typo | wc -l", "Commit-urile care au un text în mesaj.", []], ["git log --format=%H | sort", "Doar hash-urile commit-urilor, sortate.", []], ["git checkout -b uso_practic origin/v0.48", "Branch nou pornind de la alt branch.", [["git branch", "verificare: steluța arată branch-ul curent"]]], ["git cherry-pick 8ad26282", "Preia un singur commit după hash.", []], ["git reset --soft HEAD~2 && git commit -m \"I did it\"", "Combină ultimele 2 commit-uri într-unul singur.", []]]}, {"g": "Sistem", "id": "c-sistem", "items": [["cat /etc/os-release", "Informații despre sistemul de operare.", [["grep PRETTY_NAME /etc/os-release | cut -d'\"' -f2 | tr ' ' '-'", "formatul Ubuntu-22.04.4-LTS"]]], ["date   date '+%d.%m.%Y'", "Data curentă, în formatul dorit.", []], ["uname -a   hostname", "Kernelul / numele stației.", []]]}, {"g": "Scripturi (minimul)", "id": "c-script", "items": [["#!/bin/bash\necho \"Am primit $# argumente\"\necho \"Primul: $1\"", "Prima linie spune că scriptul rulează cu bash.", [["$#", "numărul de argumente"], ["$1, $2", "primul, al doilea argument"], ["$@", "toate argumentele"]]], ["chmod +x s.sh   ./s.sh a b", "Îl faci executabil, apoi îl rulezi cu argumente.", [["sudo cp s.sh /usr/local/bin/", "îl poți rula de oriunde"]]], ["if [ $# -eq 0 ]; then echo \"Eroare\"; exit 1; fi", "Verificare de argumente.", [["-eq -ne -lt -gt", "egal, diferit, mai mic, mai mare"], ["exit 1", "se termină cu eroare"]]], ["s=0; for i in $(seq $1 $2); do s=$((s+i)); done; echo $s", "Suma numerelor dintr-un interval.", [["$(( ))", "calcule cu numere"]]], ["which fortune >/dev/null && echo \"Programul este deja instalat\" || sudo apt install -y fortune-mod", "Instalează doar dacă lipsește, cu mesaj.", []]]}, {"g": "Ajutor și scurtături", "id": "c-ajutor", "items": [["man CMD", "Manualul comenzii: /text caută, n = următorul rezultat, q = ieșire.", []], ["CMD --help", "Rezumat scurt al opțiunilor.", []], ["Ctrl+C   Ctrl+L   Tab   ↑", "Oprește comanda / curăță ecranul / completează automat / comanda anterioară.", []]]}];
+
+/* ===== CAPCANE ===== */
+const TR=[
+ ['Textul copiat exact','Numele și textele se iau cu **copy-paste din enunț**. „project” în loc de „proiect” sau 4 stele în loc de 5 înseamnă puncte pierdute.'],
+ ['Fiecare cerință are verificare','Orice comandă care creează, șterge sau modifică ceva are nevoie de o verificare separată: `ls`, `tree -a`, `tar tf`, `which`, `jobs`, `wc -l`, `ls -lh`, `id`. Cerințele de tip „afișați” se verifică singure.'],
+ ['Comanda „blocată”','`wc -l`, `awk`, `grep` fără fișier și fără `|` înainte așteaptă text de la tastatură. Ieși cu **Ctrl+C**.'],
+ ['> față de >>','`>` suprascrie, `>>` adaugă. Mai ales la `~/.bashrc`: mereu `>>`.'],
+ ['dd fără count','Umple tot discul. Dacă se întâmplă: `rm fișier`, apoi `df -h /`.'],
+ ['Antetul de la ps','Pentru top N procese folosești `head -N+1`.'],
+ ['Ordinea în pipe','**Filtrezi întâi** (`grep`), **tai coloana după** (`awk`, `cut`).'],
+ ['tar eșuat','Poate lăsa un fișier gol în urmă. Șterge-l înainte de următoarea încercare.'],
+ ['Fișiere ascunse','`ls -a` și `tree -a`. Fără `-a` nu le vezi.'],
+ ['Ghilimele','Afară alt tip decât înăuntru. Cu `$` sau `!` în text: ghilimele simple.'],
+ ['Majuscule','Linux face diferența: `groups` ≠ `Groups`, `-O` ≠ `-o`, `-O` ≠ `-0`.'],
+ ['Linii complicate în .bashrc','Când linia are multe ghilimele, deschide fișierul cu `nano ~/.bashrc` și scrie linia direct.'],
+ ['Unde lucrezi','Dacă enunțul nu spune unde, lucrezi în home (`~`). Verifică cu `pwd` înainte de comenzile cu căi relative.'],
+ ['apt dă 404','Rulează `sudo apt update`, apoi instalarea din nou.']
+];
+
+const codeBox=(s)=>`<div class="cb"><pre>${esc(s)}</pre><button class="copy" type="button">Copiază</button></div>`;
+const exHTML=EX.map(G=>`<h2 class="grp" id="${G.id}">${esc(G.g)}</h2>`+G.items.map(e=>`<article class="card" data-s="${esc((G.g+' '+e.t+' '+e.q+' '+e.c).toLowerCase())}"><h3>${esc(e.t)}</h3><p class="q"><b>Cerința:</b> ${md(e.q)}</p><span class="lbl">Comanda</span>${codeBox(e.c)}<span class="lbl">Verificare</span>${codeBox(e.v)}<span class="lbl">De ce funcționează</span><ul class="why">${e.w.map(w=>`<li>${md(w)}</li>`).join('')}</ul>${e.x?`<div class="trap"><b>Atenție:</b> ${md(e.x)}</div>`:''}</article>`).join('')).join('');
+document.getElementById('ex').innerHTML=exHTML;
+document.getElementById('jx').innerHTML=EX.map(G=>`<a href="#exercitii" data-to="${G.id}">${esc(G.g)}</a>`).join('');
+
+const cmHTML=CM.map(G=>`<h2 class="grp" id="${G.id}">${esc(G.g)}</h2><div class="card">`+G.items.map(([c,d,p])=>`<div class="cmd" data-s="${esc((G.g+' '+c+' '+d+' '+p.flat().join(' ')).toLowerCase())}">${codeBox(c)}<p>${md(d)}</p>${p.length?`<ul class="parts">${p.map(([a,b])=>`<li><code>${esc(a)}</code> = ${esc(b)}</li>`).join('')}</ul>`:''}</div>`).join('')+`</div>`).join('');
+document.getElementById('cm').innerHTML=cmHTML;
+document.getElementById('jc').innerHTML=CM.map(G=>`<a href="#comenzi" data-to="${G.id}">${esc(G.g)}</a>`).join('');
+
+document.getElementById('tr').innerHTML=TR.map(([t,d],i)=>`<article class="card" data-s="${esc((t+' '+d).toLowerCase())}"><h3>${i+1}. ${esc(t)}</h3><p style="margin:0">${md(d)}</p></article>`).join('');
+
+/* copiere */
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('.copy');
+ if(b){const t=b.previousElementSibling.textContent;const done=()=>{b.textContent='Copiat';b.classList.add('ok');setTimeout(()=>{b.textContent='Copiază';b.classList.remove('ok')},1400)};
+  try{navigator.clipboard.writeText(t).then(done,()=>{sel(b.previousElementSibling)})}catch(e){sel(b.previousElementSibling)}
+  return}
+ const j=ev.target.closest('[data-to]');
+ if(j){ev.preventDefault();const el=document.getElementById(j.dataset.to);if(el)el.scrollIntoView({behavior:'smooth'})}
+});
+function sel(n){const r=document.createRange();r.selectNodeContents(n);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+
+/* file (tab-uri) */
+const views=['exercitii','comenzi','capcane'];
+const q=document.getElementById('q');
+function show(){
+ let v=location.hash.slice(1);if(!views.includes(v))v='exercitii';
+ views.forEach(x=>{document.getElementById('v-'+x).hidden=x!==v});
+ document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ filter();
+}
+function filter(){
+ const t=q.value.trim().toLowerCase();
+ const v=document.querySelector('main section:not([hidden])');
+ let n=0;
+ v.querySelectorAll('[data-s]').forEach(c=>{const ok=!t||c.dataset.s.includes(t);c.hidden=!ok;if(ok)n++});
+ v.querySelectorAll('.grp').forEach(h=>{const box=h.nextElementSibling&&h.nextElementSibling.classList.contains('card')&&!h.nextElementSibling.hasAttribute('data-s')?h.nextElementSibling:null;
+  let any;if(box){any=[...box.querySelectorAll('[data-s]')].some(c=>!c.hidden);box.hidden=!any}else{let s=h.nextElementSibling;any=false;while(s&&!s.classList.contains('grp')){if(!s.hidden)any=true;s=s.nextElementSibling}}
+  h.hidden=!any});
+ document.getElementById('none').hidden=n>0;
+}
+q.addEventListener('input',filter);
+addEventListener('hashchange',show);
+show();
+}
+</script>
+</body>
+</html>
