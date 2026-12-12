@@ -257,15 +257,22 @@ function show(){
  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  filter();
 }
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+document.querySelectorAll('[data-s]').forEach(c=>{c.dataset.s=norm(c.dataset.s)});
 function filter(){
- const t=q.value.trim().toLowerCase();
+ const t=norm(q.value.trim());
  const v=document.querySelector('main section:not([hidden])');
  let n=0;
  v.querySelectorAll('[data-s]').forEach(c=>{const ok=!t||c.dataset.s.includes(t);c.hidden=!ok;if(ok)n++});
  v.querySelectorAll('.grp').forEach(h=>{const box=h.nextElementSibling&&h.nextElementSibling.classList.contains('card')&&!h.nextElementSibling.hasAttribute('data-s')?h.nextElementSibling:null;
   let any;if(box){any=[...box.querySelectorAll('[data-s]')].some(c=>!c.hidden);box.hidden=!any}else{let s=h.nextElementSibling;any=false;while(s&&!s.classList.contains('grp')){if(!s.hidden)any=true;s=s.nextElementSibling}}
   h.hidden=!any});
- document.getElementById('none').hidden=n>0;
+ const none=document.getElementById('none');
+ if(n>0||!t){none.hidden=true}else{
+  const names={exercitii:'You should know',comenzi:'Comenzi generale',capcane:'Capcane',extra:'Extra'};
+  const alt=views.filter(x=>'v-'+x!==v.id).map(x=>[x,[...document.querySelectorAll('#v-'+x+' [data-s]')].filter(c=>c.dataset.s.includes(t)).length]).filter(a=>a[1]>0);
+  none.innerHTML=alt.length?'Nimic aici. Găsit în: '+alt.map(([x,k])=>`<a href="#${x}">${names[x]} (${k})</a>`).join(', '):'Nimic găsit pentru căutarea asta.';
+  none.hidden=false}
 }
 q.addEventListener('input',filter);
 addEventListener('hashchange',show);
